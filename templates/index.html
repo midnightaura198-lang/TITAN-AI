@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITAN AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #080812;
+    color: white;
+    font-family: Arial;
+}
+
+header {
+    padding: 20px;
+    text-align: center;
+    background: #151326;
+    color: #b78aff;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+#chat {
+    height: 75vh;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.message {
+    padding: 13px;
+    margin: 12px 0;
+    border-radius: 12px;
+    max-width: 85%;
+    line-height: 1.5;
+}
+
+.user {
+    background: #6338a8;
+    margin-left: auto;
+}
+
+.bot {
+    background: #202033;
+}
+
+.bottom {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    padding: 12px;
+    display: flex;
+    gap: 8px;
+    background: #151326;
+}
+
+input {
+    flex: 1;
+    padding: 13px;
+    border-radius: 20px;
+    border: none;
+    background: #25253a;
+    color: white;
+}
+
+button {
+    border: none;
+    padding: 12px;
+    border-radius: 15px;
+    background: #914fff;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>⚡ TITAN AI</header>
+
+<div id="chat">
+    <div class="message bot">
+        Hello! I am TITAN AI. How can I help you?
+    </div>
+<div class="bottom">
+    <button onclick="startVoice()">🎤</button>
+    <input id="message" placeholder="Ask TITAN AI...">
+    <button onclick="send()">➤</button>
+</div>
+
+<script>
+async function send() {
+    let input = document.getElementById("message");
+    let chat = document.getElementById("chat");
+    let message = input.value.trim();
+
+    if (!message) return;
+
+    chat.innerHTML +=
+        `<div class="message user">${escapeHTML(message)}</div>`;
+
+    input.value = "";
+
+    let loading = document.createElement("div");
+    loading.className = "message bot";
+    loading.textContent = "TITAN AI is thinking...";
+    chat.appendChild(loading);
+
+    try {
+        let response = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message})
+        });
+
+        let data = await response.json();
+        loading.textContent = data.reply;
+        speak(data.reply);
+    } catch (error) {
+        loading.textContent = "Connection error!";
+    }
+
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function escapeHTML(text) {
+    return text.replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;",
+        '"':"&quot;", "'":"&#39;"
+ 
+
+
+
+function startVoice() {
+    const recognition = new (
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition
+    )();
+
+    recognition.lang = "en-IN";
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        document.getElementById("message").value =
+            event.results[0][0].transcript;
+        };
+}
+
+function speak(text) {
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-IN";
+    speechSynthesis.speak(speech);
+}
+    })[c]);
+}
+</script>
+
+</body>
+</html>
