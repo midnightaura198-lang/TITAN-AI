@@ -1,4 +1,8 @@
 from flask import Flask, request, jsonify, render_template_string
+import os
+import json
+import urllib.request
+import urllib.error
 
 app = Flask(__name__)
 
@@ -87,5 +91,50 @@ def home():
 
 @app.route("/chat", methods=["POST"])
 def chat():
-    data = request.get_json()
-    message = data.get("message", "").lower
+    data = request.get_json(silent=True) or {}
+    message = data.get("message", "").strip()
+
+    if not message:
+        return jsonify({"reply": "Please enter a message."}), 400
+
+    api_key = os.environ.get("GEMINI_API_KEY")
+
+    if not api_key:
+        return jsonify({"reply": "Gemini API key is not configured."}), 500
+
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+
+    payload = {
+        "contents": [{
+            "parts": [{"text": message}]
+        }]
+    }
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": api_key
+        },
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=45) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+        reply = result["candidates"][0]["content"]["parts"][0]["text"]
+        return jsonify({"reply": reply})
+
+    except urllib.error.HTTPError as error:
+        print("Gemini API Error:", error.read().decode("utf-8"))
+        return jsonify({"reply": "Gemini API error."}), 502
+
+    except Exception as error:
+        print("Error:", error)
+        return jsonify({"reply": "Something went wrong."}), 500
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=False)
