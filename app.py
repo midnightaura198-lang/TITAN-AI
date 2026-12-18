@@ -11,6 +11,7 @@ HTML = """
 <html>
 <head>
 <title>TITAN AI</title>
+<meta name="google-site-verification" content="9CkD3fGBjq2z4txvetYic2CpXMAR_Ee_LykU51ar6_M" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body {
