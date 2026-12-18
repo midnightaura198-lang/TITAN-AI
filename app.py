@@ -1,5 +1,4 @@
-from o
-flask import Flask, render_template_string, request, jsonify
+from flask import Flask, render_template_string, request, jsonify
 import os
 import json
 import urllib.request
