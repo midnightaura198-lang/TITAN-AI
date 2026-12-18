@@ -102,7 +102,7 @@ def chat():
     if not api_key:
         return jsonify({"reply": "Gemini API key is not configured."}), 500
 
-    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
 
     payload = {
         "contents": [{
